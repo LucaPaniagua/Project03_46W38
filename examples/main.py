@@ -29,34 +29,63 @@ def main():
     """Run the demostration of the seven funtional requirements"""
     OUTPUT_DIR.mkdir(exist_ok=True)
 
-    # Requisito 1: cargar un sitio (con input_dir=INPUT_DIR) e imprimirlo
+    # Req 1: add site (con input_dir=INPUT_DIR) and print
     print("=== Requirement 1: Load and parse the input data")
     site = WindSite(1, input_dir=INPUT_DIR)
     print(site)
     print(site.data.head())
 
-    # Requisito 2: graficar una variable en un período y guardar la figura
+    # Req 2: plot variable in a period and save the figure
     print("\n=== Requirement 2: plot variable in a period ===")
     fig, _ = site.plot_variable("Power", "2019-03-01", "2019-03-07")
-    fig,savefig(OUTPUT_DIR/"site_power_2019-03.png")
+    fig.savefig(OUTPUT_DIR / "site_power_2019-03.png")
     plt.close(fig)
-    print("Saved outpts/site1_power_2019-03.png")
+    print("Saved outputs/site_power_2019-03.png")
 
-    # Requisito 3: calcular MSE, MAE y RMSE de un ejemplo pequeño e imprimirlos
-    print("\n=== requirement 3: MSE, MAE and RMSE ===")
+    # Req 3: calculate MSE, MAE and RMSE for a small example and print them
+    print("\n=== Requirement 3: MSE, MAE and RMSE ===")
     y_true = [0.5, 0.6, 0.8]
     y_pred = [0.5, 0.5, 0.5]
     print(f"Real values: {y_true}, forecast: {y_pred}")
-    print(f"MSE = {mse(y_true, y_pred):,4f}")
-    print(f"MAE = {mae(y_true, y_pred): ,4f}")
+    print(f"MSE = {mse(y_true, y_pred):.4f}")
+    print(f"MAE = {mae(y_true, y_pred):.4f}")
+    print(f"RMSE = {rmse(y_true, y_pred):.4f}")
 
+    # Req 4: perform the split and print the size of train and test
+    print("\n=== Requirement 4: split train/test ===")
+    X_train, X_test, _, _ = site.train_test_split()
+    print(f"Train size: {len(X_train)} hours, up to {X_train.index.max()}")
+    print(
+        f"Test size: {len(X_test)} hours, "
+        f"from {X_test.index.min()} to {X_test.index.max()}"
+    )
+    print(f"Features: {list(X_train.columns)}")
 
-    # Requisito 4: hacer el split e imprimir el tamaño de train y test
+    # Req 5, 6 and 7: for each site from 1 to 4:
+    print("\n=== Requirement 5, 6 and 7: compare models ===")
+    for site_index in WindSite.VALID_SITE_INDEX:
+        site = WindSite(site_index, input_dir=INPUT_DIR)
+        models = [
+            PersistenceModel(),
+            LinearRegressionModel(),
+            RandomForestModel(),
+        ]
+        comparison = ModelComparison(site, models)
+        results = comparison.run()
 
-    # Requisitos 5, 6 y 7: para cada sitio del 1 al 4:
-    #   - crear la comparación con los 3 modelos y ejecutarla
-    #   - imprimir la tabla y guardarla en outputs/ como CSV
-    #   - graficar el pronóstico del mejor modelo y guardar la figura
+        print(f"\n=== Site {site_index} (test period: 2021)===")
+        print(results.round(5))
+        results.to_csv(OUTPUT_DIR / f"results_site{site_index}.csv")
+
+        best_model = results["RMSE"].idxmin()
+        print(f"Best model: {best_model}")
+        fig, _ = comparison.plot_prediction(
+            best_model, "2021-03-01", "2021-03-07"
+        )
+        fig.savefig(OUTPUT_DIR / f"site{site_index}_prediction.png")
+        plt.close(fig)
+
+    print(f"\nAll done! Results saved in {OUTPUT_DIR}")
 
 
 if __name__ == "__main__":
