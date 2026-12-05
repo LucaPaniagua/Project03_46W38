@@ -1,3 +1,15 @@
+"""Load and prepare the wind data of one site.
+
+This module defines WindSite, which reads the hourly measurements of a
+site from inputs/Location<n>.csv, plots its variables, builds the
+features and target for one-hour-ahead forecasting and splits them
+chronologically into training and test sets. It also holds the helper
+_deg_to_sin_cos, which encodes the wind direction as sine and cosine.
+"""
+
+from pathlib import Path
+
+
 from pathlib import Path
 
 import pandas as pd
