@@ -11,7 +11,7 @@ class ForecastModel(ABC):
 
     name = "base"
 
-    def fit(self, X_train, y_train):
+    def fit(self, X_train, y_train):  # pylint: disable=unused-argument
         """Train the model on the training data.
 
         By default nothing is learned, so models that need no training

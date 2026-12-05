@@ -9,9 +9,6 @@ _deg_to_sin_cos, which encodes the wind direction as sine and cosine.
 
 from pathlib import Path
 
-
-from pathlib import Path
-
 import pandas as pd
 import numpy as np
 

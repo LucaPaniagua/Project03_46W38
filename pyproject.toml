@@ -20,3 +20,9 @@ line-length = 79
 
 [tool.pylint.format]
 max-line-length = 79
+
+[tool.pylint.basic]
+good-names-rgxs = ["^X(_\\w+)?$"]
+
+[tool.pylint.design]
+max-attributes = 8
