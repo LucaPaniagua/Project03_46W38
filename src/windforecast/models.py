@@ -69,6 +69,18 @@ class PersistenceModel(ForecastModel):
 
 
 class LinearRegressionModel(ForecastModel):
+    """Linear regression forecast model.
+
+    Wraps scikit-learn's LinearRegression so that it follows the
+    ForecastModel interface (Adapter pattern). The forecast is a
+    weighted sum of the features plus a constant.
+
+    Attributes
+    ----------
+    estimator : sklearn.linear_model.LinearRegression
+        The scikit-learn model that does the fitting and predicting.
+    """
+
     name = "Linear regression"
 
     def __init__(self):
@@ -83,6 +95,20 @@ class LinearRegressionModel(ForecastModel):
 
 
 class RandomForestModel(ForecastModel):
+    """Random forest forecast model.
+
+    Wraps scikit-learn's RandomForestRegressor so that it follows the
+    ForecastModel interface (Adapter pattern). The forecast is the
+    average of many decision trees, which can capture non-linear
+    relations between the features and the power.
+
+    Attributes
+    ----------
+    estimator : sklearn.ensemble.RandomForestRegressor
+        The scikit-learn model, with random_state=0 for reproducible
+        results and n_jobs=-1 to use all CPU cores.
+    """
+
     name = "Random forest"
 
     def __init__(self):
